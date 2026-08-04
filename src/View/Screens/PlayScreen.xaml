@@ -1,0 +1,211 @@
+﻿<UserControl x:Class="View.Screens.PlayScreen"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:converters="clr-namespace:View.Converters"
+        mc:Ignorable="d"
+        d:DesignHeight="670" d:DesignWidth="800">
+    <UserControl.Resources>
+        <!--<converters:SquareStatusConverter x:Key="squareStatusToEllipseFill" Uncovered="Transparent" Covered="Transparent" Mine="Black" Flagged="Orange"/>-->
+        <converters:GameStatusConverter x:Key="gameStatusConverter" Lost="Game Over" Won="You Won" InProgress="" />
+        <converters:GameStatusConverter x:Key="gameStatusColorConverter" Lost="Red" Won="Green" InProgress="Transparent" />
+        <converters:SquareStatusConverter x:Key="squareStatusToVisibility" Uncovered="Visible" Covered="Collapsed" Mine="Collapsed" Flagged="Collapsed" />
+        <Style x:Key="viewBoxStyle" TargetType="{x:Type Viewbox}">
+            <Setter Property="Width" Value="500"/>
+            <Setter Property="Height" Value="500"/>
+            <Setter Property="Stretch" Value="Fill"/>
+        </Style>
+        <converters:ThemeConverter x:Key="themeConverter" Light="#ffffff" Dark="#454545"/>
+        <converters:ThemeConverter x:Key="themeConverterText" Light="#000000" Dark="#ffffff"/>
+        <converters:ThemeConverter x:Key="themeConverterBackgroundButton" Light="#dedede" Dark="#565656"/>
+        <converters:ThemeConverter x:Key="themeConverterBackgroundCounter" Light="#dedede" Dark="#222222"/>
+        <Style x:Key="HandCursorButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+    </UserControl.Resources>
+    <Border Background="{Binding DarkTheme.Value, Converter={StaticResource themeConverter}}" >
+        <Grid>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock HorizontalAlignment="Center" Text="{Binding GameViewModel.gameStatus.Value, Converter={StaticResource gameStatusConverter}}" Foreground="{Binding GameViewModel.gameStatus.Value, Converter={StaticResource gameStatusColorConverter}}" FontSize="30" FontWeight="Bold" Margin="0 0 0 5" Visibility="Visible" >
+                    <TextBlock.Effect>
+                        <DropShadowEffect ShadowDepth="1.5" Color="White" BlurRadius="2" />
+                    </TextBlock.Effect>
+                </TextBlock>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox Grid.Column="0" FontSize="18" Foreground="White" Background="{Binding DarkTheme.Value, Converter={StaticResource themeConverterBackgroundCounter}}" BorderBrush="#444" 
+                             BorderThickness="2" Padding="5" Width="100" Height="40" Margin="-5 0 0 0">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="TextBox">
+                                            <Border BorderThickness="{TemplateBinding BorderThickness}"
+                                                    BorderBrush="{Binding DarkTheme.Value, Converter={StaticResource themeConverterBackgroundCounter}}"
+                                                    Background="{TemplateBinding Background}"
+                                                    CornerRadius="5">
+                                                <Grid>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="*" />
+                                                    </Grid.RowDefinitions>
+                                                    <TextBlock Text="{Binding GameViewModel.Game.Value.AmountOfMines}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                               FontSize="{TemplateBinding FontSize}" Foreground="{Binding DarkTheme.Value, Converter={StaticResource themeConverterText}}" />
+                                                </Grid>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
+
+                    <TextBox Grid.Column="1" Text="{Binding Path=ElapsedSeconds, StringFormat={}{0:D2}, Mode=OneWay}"
+                         FontSize="18" Foreground="White" Background="{Binding DarkTheme.Value, Converter={StaticResource themeConverterBackgroundCounter}}" BorderBrush="#444" 
+                         BorderThickness="2" Padding="5" Width="100" Height="40" Margin="-100 0 0 0">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="TextBox">
+                                            <Border BorderThickness="{TemplateBinding BorderThickness}"
+                                                BorderBrush="{Binding DarkTheme.Value, Converter={StaticResource themeConverterBackgroundCounter}}"
+                                                Background="{TemplateBinding Background}"
+                                                CornerRadius="5">
+                                                <Grid>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="*" />
+                                                    </Grid.RowDefinitions>
+                                                    <TextBlock Text="{TemplateBinding Text}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                           FontSize="{TemplateBinding FontSize}" Foreground="{Binding DarkTheme.Value, Converter={StaticResource themeConverterText}}" />
+                                                </Grid>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
+                </Grid>
+
+                <Viewbox x:Name="game" Style="{StaticResource viewBoxStyle}">
+                    <ItemsControl ItemsSource="{Binding GameViewModel.GameBoardViewModel.Rows}" HorizontalAlignment="Center">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <ItemsControl ItemsSource="{Binding Squares}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Width="25" Height="25">
+                                                <Button.Style>
+                                                    <Style TargetType="{x:Type Button}">
+                                                        <Setter Property="IsEnabled" Value="True"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Square.Value.Status}" Value="Uncovered">
+                                                                <Setter Property="IsEnabled" Value="False"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Square.Value.Status}" Value="Mine">
+                                                                <Setter Property="IsEnabled" Value="False"/>
+                                                            </DataTrigger>
+
+                                                            <DataTrigger Binding="{Binding DataContext.GameViewModel.gameStatus.Value, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" Value="Won">
+                                                                <Setter Property="IsEnabled" Value="False"/>
+                                                            </DataTrigger>
+
+                                                            <DataTrigger Binding="{Binding DataContext.GameViewModel.gameStatus.Value, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" Value="Lost">
+                                                                <Setter Property="IsEnabled" Value="False"/>
+                                                            </DataTrigger>
+
+                                                            <Trigger Property="IsEnabled" Value="False">
+                                                                <Setter Property="Foreground" Value="Black" />
+                                                            </Trigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                                <Button.InputBindings>
+                                                    <MouseBinding Gesture="LeftClick" Command="{Binding Uncover}" CommandParameter="{Binding}"/>
+                                                    <MouseBinding Gesture="RightClick" Command="{Binding Flag}" CommandParameter="{Binding}"/>
+                                                </Button.InputBindings>
+                                                <Grid>
+                                                    <Image>
+                                                        <Image.Style>
+                                                            <Style TargetType="Image">
+                                                                <Setter Property="Source" Value="../Images/covered.png" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Square.Value.Status}" Value="Mine">
+                                                                        <Setter Property="Source" Value="../Images/bomb.png" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Square.Value.Status}" Value="Flagged">
+                                                                        <Setter Property="Source" Value="../Images/flag.png" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding MinesVisible.Value}" Value="true">
+                                                                        <Setter Property="Source" Value="../Images/bomb.png" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Image.Style>
+                                                    </Image>
+                                                    <!--<Ellipse Width="20" Height="20" Fill="{Binding Square.Value.Status, Converter={StaticResource squareStatusToEllipseFill}}"></Ellipse>-->
+                                                    <TextBlock Text="{Binding Square.Value}" Visibility="{Binding Square.Value.Status, Converter={StaticResource squareStatusToVisibility}}" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" >
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="#FF2ECC71" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Square.Value.NeighboringMineCount}" Value="4">
+                                                                        <Setter Property="Foreground" Value="#17ebff" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Square.Value.NeighboringMineCount}" Value="5">
+                                                                        <Setter Property="Foreground" Value="#a500ff" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Square.Value.NeighboringMineCount}" Value="6">
+                                                                        <Setter Property="Foreground" Value="#ff4949" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Square.Value.NeighboringMineCount}" Value="7">
+                                                                        <Setter Property="Foreground" Value="#ff2f2f" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Square.Value.NeighboringMineCount}" Value="8">
+                                                                        <Setter Property="Foreground" Value="#ff0000" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Viewbox>
+
+                <Button Content="Restart game" Style="{StaticResource HandCursorButton}" Background="{Binding DarkTheme.Value, Converter={StaticResource themeConverterBackgroundButton}}" Foreground="{Binding DarkTheme.Value, Converter={StaticResource themeConverterText}}" Margin="10" Width="80" Height="20" Command="{Binding RestartGame}"/>
+            </StackPanel>
+            <Grid HorizontalAlignment="Right" VerticalAlignment="Top" Margin="5">
+                <Button Width="40" Height="40" Style="{StaticResource HandCursorButton}" Background="{Binding DarkTheme.Value, Converter={StaticResource themeConverterBackgroundButton}}" Command="{Binding SwitchToSettingsScreen}">
+                    <!--<Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent">
+                            <ContentPresenter Margin="0"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"
+                                  RecognizesAccessKey="True"/>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>#endregion-->
+                    <Image Source="../Images/settings.png" />
+                </Button>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

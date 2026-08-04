@@ -1,0 +1,14 @@
+{
+    "first-name": "Benjamin",
+    "last-name": "Deplae",
+    "github-url": "https://github.com/ucll-vgo2122/minesweeper-benjamindeplae",
+    "framework": "WPF",
+    "extensions": [
+        "Different font color depending of amount of neighboring mines",
+        "Choice between themes (e.g. dark and light theme)",
+        "Timer",
+        "Improved visualization of squares",
+        "Have the first uncovered square never contain a mine",
+        "Custom mine probability"
+    ]
+}

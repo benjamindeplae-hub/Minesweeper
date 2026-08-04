@@ -1,0 +1,58 @@
+﻿<UserControl x:Class="View.Screens.MenuScreen"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:View.Screens"
+             xmlns:converters="clr-namespace:View.Converters"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+        <Style x:Key="CoolButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="#FF2ECC71"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#FF27AE60"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="Margin" Value="10"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect ShadowDepth="0" BlurRadius="10" Color="#FF27AE60"/>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="20">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                            VerticalAlignment="Center" 
+                                            TextBlock.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <converters:ThemeConverter x:Key="themeConverter" Light="#ffffff" Dark="#454545"/>
+        <converters:ThemeConverter x:Key="themeConverterText" Light="#000000" Dark="#ffffff"/>
+        <converters:ThemeConverter x:Key="themeConverterBackgroundButton" Light="#dedede" Dark="#565656"/>
+    </UserControl.Resources>
+    <Border Background="{Binding DarkTheme.Value, Converter={StaticResource themeConverter}}" >
+        <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="Welcome to Minesweeper!" Foreground="{Binding DarkTheme.Value, Converter={StaticResource themeConverterText}}" HorizontalAlignment="Center" FontWeight="Bold" FontSize="40">
+                <TextBlock.RenderTransform>
+                    <RotateTransform Angle="-10"/>
+                </TextBlock.RenderTransform>
+            </TextBlock>
+            <Button Content="Play" Width="180" Height="60" Margin="30" Command="{Binding SwitchToPlayScreen}" Style="{StaticResource CoolButtonStyle}"></Button>
+            <Button Content="Setting" Width="180" Height="60" Margin="30" Command="{Binding SwitchToSettingsScreen}" Style="{StaticResource CoolButtonStyle}"></Button>
+            <Button Content="Quit" Width="180" Height="60" Margin="30" Command="{Binding QuitGame}" Style="{StaticResource CoolButtonStyle}"></Button>
+        </StackPanel>
+    </Border>
+</UserControl>
